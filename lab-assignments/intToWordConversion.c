@@ -65,6 +65,14 @@ void convertToWord(long int number, char *result){
         }
         return;
     }
+    if(number < 10000000000){
+        convertToWord(number / 10000000, result);
+        strcat(result, " Crore");
+        if(number % 10000000){
+            strcat(result, " ");
+            convertToWord(number % 10000000, result);
+        }
+    }
 }
     
 
