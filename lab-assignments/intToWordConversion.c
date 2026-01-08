@@ -1,19 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <limits.h>
 #include <string.h>
+static const char *belowTen[] = {"", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"};
+static const char *belowTwenty[] = {"Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"};
+static const char *belowHundred[] = {"Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"};
 
 //* conversion fn
-void convertToWord(long int number, char *result){
-    if(number == 0){
-        strcpy(result, "Zero");
-        return;
-    }
+void convertToWord(long long int number, char *result){
     
-    const char *belowTen[] = {"", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"};
-    const char *belowTwenty[] = {"Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"};
-    const char *belowHundred[] = {"Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"};
-
     //* 9 < 10? belowTen[9] = "nine"
     if(number < 10){
         strcat(result, belowTen[number]);
@@ -65,35 +59,45 @@ void convertToWord(long int number, char *result){
         }
         return;
     }
-    if(number < 10000000000){
+    else{
         convertToWord(number / 10000000, result);
         strcat(result, " Crore");
         if(number % 10000000){
             strcat(result, " ");
             convertToWord(number % 10000000, result);
         }
-    }
+        return;
+    }   
 }
     
 
 int main(){
-    long int number;
+    long long int number;
     printf("Enter the number. ");
-    scanf("%ld", &number);
-    if(number < 0 || number > LONG_MAX) //! terminate if larger than primitive 64 bit signed long integer
+    if(scanf("%lld", &number) != 1) {
+        printf("Invalid Input.\n");
+        return EXIT_FAILURE;
+    }
+    if(number < 0)
     {
-        printf("Can't process number!\n");
-        exit(EXIT_FAILURE);
+        printf("Enter non-negative integer!\n");
+        return EXIT_FAILURE;
+    }
+    if(number == 0){
+        printf("Zero\n");
+        return EXIT_SUCCESS;
     }
     //* initialising the first character with \0 and not touching the rest 1023 cells.
     //* in case of calloc other 1023 cells are zeroed, acting as empty string of 1024 bytes which is inefficient
     char *result = (char *)malloc(1024 * sizeof(char)); 
-    if(result == NULL)
-        exit(EXIT_FAILURE);
-    result[0] = '\0'; 
-
+    if(result == NULL){
+        printf("Cant allocate memory! ");
+        return EXIT_FAILURE;
+    }
+    result[0] = '\0';
     convertToWord(number, result); 
     
     printf("%s\n", result);
     free(result);
+    return 0;
 }
